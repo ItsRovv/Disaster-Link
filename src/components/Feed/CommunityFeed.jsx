@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Search, SlidersHorizontal, X, ArrowUpDown, Inbox } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { DISASTER_TYPES, STATUSES, MUNICIPALITIES } from '../../data/mockData';
+import { DISASTER_TYPES, STATUSES, MUNICIPALITIES } from '../../data/constants';
 import ReportCard from './ReportCard';
 
 const SORT_OPTIONS = [
@@ -39,22 +39,33 @@ export default function CommunityFeed({ compact = false }) {
   };
 
   const hasFilters = activeFilters.types.length > 0 || activeFilters.statuses.length > 0 || activeFilters.municipality || activeFilters.searchQuery;
+  const filterCount = activeFilters.types.length + activeFilters.statuses.length + (activeFilters.municipality ? 1 : 0);
 
+  /* ── Compact rail (map side panel) ─────────────────────────── */
   if (compact) {
     return (
-      <div className="flex flex-col h-full">
-        <div className="px-3 py-2.5 border-b border-gray-200 flex items-center justify-between">
+      <div className="flex flex-col h-full bg-white">
+        <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <p className="text-sm font-bold text-gray-900">Live Feed</p>
-            <p className="text-[10px] text-gray-400">{sortedReports.length} incident{sortedReports.length !== 1 ? 's' : ''}</p>
+            <p className="dl-eyebrow">Live Feed</p>
+            <p className="mt-1 text-[13px] font-semibold text-gov-950">
+              {sortedReports.length} incident{sortedReports.length !== 1 ? 's' : ''}
+            </p>
           </div>
-          <span className="flex items-center justify-center w-5 h-5 bg-red-500 text-white text-[9px] font-bold rounded-full">
-            {stats.unverified}
-          </span>
+          {stats.unverified > 0 && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-[10px] font-semibold text-red-700 tabular">
+              <span className="w-1.5 h-1.5 rounded-full bg-red-600" />
+              {stats.unverified} to review
+            </span>
+          )}
         </div>
-        <div className="flex-1 overflow-y-auto p-2 space-y-2">
+
+        <div className="flex-1 overflow-y-auto p-2.5 space-y-2 bg-slate-50/50">
           {sortedReports.length === 0 ? (
-            <div className="text-center py-8 text-gray-400 text-xs">No reports found</div>
+            <div className="py-10 text-center">
+              <Inbox className="w-6 h-6 mx-auto text-slate-300 mb-2" />
+              <p className="text-xs text-slate-400">No reports found</p>
+            </div>
           ) : (
             sortedReports.map(r => <ReportCard key={r.id} report={r} compact />)
           )}
@@ -63,151 +74,187 @@ export default function CommunityFeed({ compact = false }) {
     );
   }
 
+  /* ── Full feed ─────────────────────────────────────────────── */
   return (
-    <div className="flex flex-col h-full bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-4 py-3">
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">Community Feed</h2>
-            <p className="text-xs text-gray-500">
-              {sortedReports.length} report{sortedReports.length !== 1 ? 's' : ''} · {stats.verified} verified · {stats.unverified} unverified
-            </p>
+    <div className="flex flex-col h-full bg-slate-100">
+      {/* Page header */}
+      <div className="bg-white border-b border-slate-200 flex-shrink-0">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-6 pt-5 pb-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="dl-eyebrow">Sorsogon Province · Public Record</p>
+              <h1 className="mt-1 text-xl md:text-2xl font-bold tracking-tight text-gov-950">Community Reports</h1>
+              <p className="mt-1 text-[13px] text-slate-500">
+                Incident reports submitted by residents and validated by barangay and LGU officials.
+              </p>
+            </div>
+
+            <div className="flex items-center divide-x divide-slate-200 border border-slate-200 rounded-md bg-slate-50/60">
+              {[
+                { label: 'Total',      value: stats.total },
+                { label: 'Verified',   value: stats.verified },
+                { label: 'Unverified', value: stats.unverified },
+              ].map((s, i) => (
+                <div key={s.label} className="px-3.5 py-2 text-center">
+                  <p className={`text-sm font-bold tabular leading-none ${
+                    i === 1 ? 'text-civic-700' : i === 2 ? 'text-red-700' : 'text-gov-950'
+                  }`}>{s.value}</p>
+                  <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-slate-500">{s.label}</p>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            {/* Sort */}
-            <div className="flex items-center gap-1.5 bg-gray-100 rounded-lg px-2 py-1">
-              <ArrowUpDown className="w-3.5 h-3.5 text-gray-500" />
+
+          {/* Toolbar */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[220px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search by title, description, or location…"
+                value={activeFilters.searchQuery}
+                onChange={e => dispatch({ type: 'SET_FILTER', payload: { searchQuery: e.target.value } })}
+                className="dl-input pl-9 pr-9 py-2"
+              />
+              {activeFilters.searchQuery && (
+                <button
+                  onClick={() => dispatch({ type: 'SET_FILTER', payload: { searchQuery: '' } })}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 border border-slate-300 rounded-md bg-white pl-2.5 pr-1">
+              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
               <select
                 value={sortBy}
                 onChange={e => setSortBy(e.target.value)}
-                className="text-xs text-gray-700 bg-transparent border-none outline-none font-medium"
+                className="text-xs font-medium text-slate-700 bg-transparent border-none outline-none py-2 pr-1 cursor-pointer"
               >
                 {SORT_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
               </select>
             </div>
-            {/* Filter toggle */}
+
             <button
               onClick={() => setShowFilters(v => !v)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                showFilters || hasFilters
-                  ? 'bg-indigo-700 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              className={`dl-btn ${
+                showFilters || filterCount > 0
+                  ? 'bg-gov-800 text-white border-gov-800 hover:bg-gov-700'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
               }`}
             >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <SlidersHorizontal className="w-4 h-4" />
               Filters
-              {hasFilters && (
-                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-white text-indigo-700 text-[9px] font-bold">
-                  {activeFilters.types.length + activeFilters.statuses.length + (activeFilters.municipality ? 1 : 0)}
+              {filterCount > 0 && (
+                <span className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold ${
+                  showFilters || filterCount > 0 ? 'bg-white/20 text-white' : 'bg-gov-100 text-gov-800'
+                }`}>
+                  {filterCount}
                 </span>
               )}
             </button>
           </div>
         </div>
 
-        {/* Search bar */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search reports by title, description, or location..."
-            value={activeFilters.searchQuery}
-            onChange={e => dispatch({ type: 'SET_FILTER', payload: { searchQuery: e.target.value } })}
-            className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-gray-50"
-          />
-          {activeFilters.searchQuery && (
-            <button
-              onClick={() => dispatch({ type: 'SET_FILTER', payload: { searchQuery: '' } })}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        {/* Expanded filters */}
+        {/* Filter panel */}
         {showFilters && (
-          <div className="mt-3 pt-3 border-t border-gray-100">
-            {/* Type filters */}
-            <div className="mb-3">
-              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Hazard Type</p>
-              <div className="flex flex-wrap gap-1.5">
-                {Object.values(DISASTER_TYPES).map(dt => (
-                  <button
-                    key={dt.id}
-                    onClick={() => toggleType(dt.id)}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all"
-                    style={
-                      activeFilters.types.includes(dt.id)
-                        ? { backgroundColor: dt.color, color: '#fff', borderColor: dt.color }
-                        : { backgroundColor: '#fff', color: '#374151', borderColor: '#e5e7eb' }
-                    }
-                  >
-                    {dt.icon} {dt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-4">
-              {/* Status filter */}
-              <div>
-                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Status</p>
-                <div className="flex gap-1.5">
-                  {Object.values(STATUSES).map(s => (
-                    <button
-                      key={s.id}
-                      onClick={() => toggleStatus(s.id)}
-                      className={`px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${
-                        activeFilters.statuses.includes(s.id)
-                          ? `${s.tailwind.bg} ${s.tailwind.text} ${s.tailwind.border}`
-                          : 'bg-white border-gray-200 text-gray-600'
-                      }`}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
+          <div className="border-t border-slate-200 bg-slate-50">
+            <div className="max-w-[1600px] mx-auto px-4 md:px-6 py-3.5 flex flex-wrap gap-x-8 gap-y-3">
+              <div className="min-w-[260px] flex-1">
+                <p className="dl-eyebrow mb-2">Hazard Type</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {Object.values(DISASTER_TYPES).map(dt => {
+                    const active = activeFilters.types.includes(dt.id);
+                    return (
+                      <button
+                        key={dt.id}
+                        onClick={() => toggleType(dt.id)}
+                        className={`inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                          active
+                            ? 'border-transparent text-white'
+                            : 'bg-white text-slate-600 border-slate-300 hover:border-slate-400'
+                        }`}
+                        style={active ? { backgroundColor: dt.color } : {}}
+                      >
+                        <span className="text-xs leading-none">{dt.icon}</span>
+                        {dt.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Municipality filter */}
               <div>
-                <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Municipality</p>
+                <p className="dl-eyebrow mb-2">Status</p>
+                <div className="flex gap-1.5">
+                  {Object.values(STATUSES).map(s => {
+                    const active = activeFilters.statuses.includes(s.id);
+                    return (
+                      <button
+                        key={s.id}
+                        onClick={() => toggleStatus(s.id)}
+                        className={`rounded border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                          active
+                            ? `${s.tailwind.bg} ${s.tailwind.text} ${s.tailwind.border}`
+                            : 'bg-white border-slate-300 text-slate-600 hover:border-slate-400'
+                        }`}
+                      >
+                        {s.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="dl-eyebrow mb-2">Municipality</p>
                 <select
                   value={activeFilters.municipality}
                   onChange={e => dispatch({ type: 'SET_FILTER', payload: { municipality: e.target.value } })}
-                  className="text-xs border border-gray-200 rounded-lg px-2 py-1 text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  className="text-xs border border-slate-300 rounded px-2 py-1.5 bg-white text-slate-700 focus:outline-none focus:border-gov-600 focus:ring-1 focus:ring-gov-600/20"
                 >
-                  <option value="">All</option>
+                  <option value="">All municipalities</option>
                   {MUNICIPALITIES.map(m => <option key={m} value={m}>{m}</option>)}
                 </select>
               </div>
-            </div>
 
-            {hasFilters && (
-              <button
-                onClick={() => dispatch({ type: 'CLEAR_FILTERS' })}
-                className="mt-2 text-xs text-red-600 font-medium hover:underline"
-              >
-                Clear all filters
-              </button>
-            )}
+              {hasFilters && (
+                <div className="flex items-end">
+                  <button
+                    onClick={() => dispatch({ type: 'CLEAR_FILTERS' })}
+                    className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 hover:text-red-700 px-2 py-1.5 rounded hover:bg-white"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    Clear all
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
 
-      {/* Report list */}
+      {/* Results */}
       <div className="flex-1 overflow-y-auto">
         {sortedReports.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-48 text-gray-400">
-            <Inbox className="w-10 h-10 mb-2 opacity-30" />
-            <p className="text-sm font-medium">No reports found</p>
-            <p className="text-xs">Try adjusting your filters</p>
+          <div className="flex flex-col items-center justify-center h-56 text-slate-400">
+            <div className="w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center mb-3">
+              <Inbox className="w-5 h-5 text-slate-300" />
+            </div>
+            <p className="text-sm font-semibold text-slate-600">No reports match these filters</p>
+            <p className="text-xs mt-1">Adjust the search terms or clear the filters.</p>
           </div>
         ) : (
-          <div className="p-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5">
-            {sortedReports.map(r => <ReportCard key={r.id} report={r} />)}
+          <div className="max-w-[1600px] mx-auto p-4 md:p-6">
+            <p className="mb-3 text-[11px] font-medium text-slate-500">
+              Showing <span className="font-bold text-slate-700 tabular">{sortedReports.length}</span> report{sortedReports.length !== 1 ? 's' : ''}
+            </p>
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+              {sortedReports.map(r => <ReportCard key={r.id} report={r} />)}
+            </div>
           </div>
         )}
       </div>

@@ -12,15 +12,15 @@ const WELCOME = {
 function TypingIndicator() {
   return (
     <div className="flex justify-start items-end gap-2">
-      <div className="w-6 h-6 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
-        <Bot className="w-3 h-3 text-indigo-600" />
+      <div className="w-6 h-6 bg-gov-50 border border-gov-100 rounded flex items-center justify-center flex-shrink-0">
+        <Bot className="w-3 h-3 text-gov-700" />
       </div>
-      <div className="bg-gray-100 px-3 py-2.5 rounded-2xl rounded-bl-none">
+      <div className="bg-slate-100 px-3 py-2.5 rounded-md">
         <span className="flex gap-1 items-center h-3">
           {[0, 150, 300].map(d => (
             <span
               key={d}
-              className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
+              className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"
               style={{ animationDelay: `${d}ms` }}
             />
           ))}
@@ -35,17 +35,17 @@ function Message({ msg }) {
   return (
     <div className={`flex items-end gap-2 ${isUser ? 'justify-end' : 'justify-start'}`}>
       {!isUser && (
-        <div className="w-6 h-6 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0 mb-0.5">
-          <Bot className="w-3 h-3 text-indigo-600" />
+        <div className="w-6 h-6 bg-gov-50 border border-gov-100 rounded flex items-center justify-center flex-shrink-0 mb-0.5">
+          <Bot className="w-3 h-3 text-gov-700" />
         </div>
       )}
       <div
-        className={`max-w-[82%] px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap ${
+        className={`max-w-[82%] px-3 py-2 text-[13px] leading-relaxed whitespace-pre-wrap ${
           isUser
-            ? 'bg-indigo-600 text-white rounded-2xl rounded-br-none'
+            ? 'bg-gov-800 text-white rounded-md rounded-br-sm'
             : msg.isError
-            ? 'bg-red-50 text-red-700 border border-red-200 rounded-2xl rounded-bl-none'
-            : 'bg-gray-100 text-gray-800 rounded-2xl rounded-bl-none'
+            ? 'bg-red-50 text-red-700 border border-red-200 rounded-md rounded-bl-sm'
+            : 'bg-slate-100 text-slate-700 rounded-md rounded-bl-sm'
         }`}
       >
         {msg.content}
@@ -120,26 +120,29 @@ export default function AIChatbot() {
     <>
       {/* Chat Panel */}
       {open && (
-        <div className="fixed bottom-20 right-4 sm:right-6 z-50 w-[340px] sm:w-[380px] flex flex-col rounded-2xl shadow-2xl border border-gray-200 bg-white overflow-hidden"
-          style={{ maxHeight: '520px' }}>
-
+        <div
+          className="fixed bottom-24 right-4 sm:right-6 z-50 w-[340px] sm:w-[380px] flex flex-col rounded-lg shadow-panel border border-slate-200 bg-white overflow-hidden slide-up"
+          style={{ maxHeight: '520px' }}
+        >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 flex-shrink-0">
+          <div className="relative flex items-center justify-between px-4 py-3 bg-gov-900 flex-shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
+              <div className="w-7 h-7 bg-white/10 rounded flex items-center justify-center">
+                <Sparkles className="w-3.5 h-3.5 text-gold-300" />
               </div>
               <div>
-                <p className="text-white font-bold text-sm leading-tight">DisasterLink AI</p>
-                <p className="text-indigo-200 text-[10px]">Sorsogon Emergency Assistant</p>
+                <p className="text-white font-semibold text-[13px] leading-tight">DisasterLink AI</p>
+                <p className="text-gov-200 text-[10px] uppercase tracking-wide">Sorsogon Emergency Assistant</p>
               </div>
             </div>
             <button
               onClick={() => setOpen(false)}
-              className="p-1 rounded-lg hover:bg-white/20 text-white transition-colors"
+              aria-label="Close assistant"
+              className="p-1 rounded text-gov-200 hover:text-white hover:bg-white/10 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
+            <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-gold-400" />
           </div>
 
           {/* Messages */}
@@ -147,14 +150,13 @@ export default function AIChatbot() {
             {messages.map((msg, i) => <Message key={i} msg={msg} />)}
             {loading && <TypingIndicator />}
 
-            {/* Quick suggestion chips — show only on first message */}
             {messages.length === 1 && !loading && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {SUGGESTIONS.map(s => (
                   <button
                     key={s}
                     onClick={() => { setInput(s); inputRef.current?.focus(); }}
-                    className="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-100 px-2.5 py-1 rounded-full transition-colors"
+                    className="text-[11px] bg-white hover:bg-gov-50 text-gov-800 border border-slate-300 hover:border-gov-300 px-2.5 py-1 rounded-full transition-colors"
                   >
                     {s}
                   </button>
@@ -166,7 +168,7 @@ export default function AIChatbot() {
           </div>
 
           {/* Input */}
-          <div className="flex items-end gap-2 px-3 py-2.5 border-t border-gray-100 flex-shrink-0">
+          <div className="flex items-end gap-2 px-3 py-2.5 border-t border-slate-200 bg-slate-50 flex-shrink-0">
             <textarea
               ref={inputRef}
               value={input}
@@ -175,13 +177,14 @@ export default function AIChatbot() {
               placeholder="Ask about safety, active incidents…"
               rows={1}
               disabled={loading}
-              className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none disabled:opacity-50"
+              className="flex-1 text-[13px] bg-white border border-slate-300 rounded px-2.5 py-2 focus:outline-none focus:border-gov-600 focus:ring-2 focus:ring-gov-600/15 resize-none disabled:opacity-50"
               style={{ maxHeight: '80px' }}
             />
             <button
               onClick={send}
               disabled={!input.trim() || loading}
-              className="flex-shrink-0 w-9 h-9 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl flex items-center justify-center transition-colors"
+              aria-label="Send message"
+              className="flex-shrink-0 w-9 h-9 bg-gov-800 hover:bg-gov-700 disabled:opacity-40 text-white rounded flex items-center justify-center transition-colors"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -189,17 +192,17 @@ export default function AIChatbot() {
         </div>
       )}
 
-      {/* Floating Toggle Button */}
+      {/* Floating Toggle */}
       <button
         onClick={() => setOpen(v => !v)}
         title="DisasterLink AI Assistant"
-        className={`fixed bottom-4 right-4 sm:right-6 z-50 w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 ${
+        className={`fixed bottom-5 right-4 sm:right-6 z-50 w-12 h-12 rounded-lg shadow-panel flex items-center justify-center transition-colors ${
           open
-            ? 'bg-gray-700 hover:bg-gray-800'
-            : 'bg-gradient-to-br from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700'
+            ? 'bg-slate-700 hover:bg-slate-800'
+            : 'bg-gov-800 hover:bg-gov-700'
         }`}
       >
-        {open ? <X className="w-6 h-6 text-white" /> : <Sparkles className="w-6 h-6 text-white" />}
+        {open ? <X className="w-5 h-5 text-white" /> : <Sparkles className="w-5 h-5 text-gold-300" />}
       </button>
     </>
   );

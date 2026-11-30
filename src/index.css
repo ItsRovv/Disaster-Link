@@ -2,43 +2,178 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─────────────────────────────────────────────────────────────
+   DisasterLink design system — "civic / institutional"
+   Ink navy chrome, teal verification, gold official accents,
+   hairline borders, restrained elevation.
+   ───────────────────────────────────────────────────────────── */
+
 @layer base {
   * {
     box-sizing: border-box;
   }
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
   body {
     margin: 0;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f0f4f8;
-    color: #1a202c;
+    background-color: #f4f6f9;
+    color: #0f172a;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    font-feature-settings: 'cv05' 1, 'tnum' 0;
+  }
+
+  /* Numbers in data surfaces should align */
+  .tabular,
+  td,
+  th,
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.011em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1f4275;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: #dbe8f5;
+    color: #112a4c;
   }
 }
 
-/* Leaflet map container */
+@layer components {
+  /* ── Surfaces ─────────────────────────────────────────────── */
+  .dl-card {
+    @apply bg-white border border-slate-200 rounded-lg shadow-card;
+  }
+  .dl-card-flat {
+    @apply bg-white border border-slate-200 rounded-lg;
+  }
+  .dl-panel {
+    @apply bg-white border border-slate-200 rounded-lg shadow-panel;
+  }
+
+  /* ── Section eyebrow / micro label ────────────────────────── */
+  .dl-eyebrow {
+    @apply text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-500;
+  }
+  .dl-title {
+    @apply text-sm font-semibold text-gov-950;
+  }
+
+  /* ── Buttons ──────────────────────────────────────────────── */
+  .dl-btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md text-sm font-semibold
+           px-3 py-2 border transition-colors;
+  }
+  .dl-btn-primary {
+    @apply dl-btn bg-gov-800 text-white border-gov-800 hover:bg-gov-700 hover:border-gov-700;
+  }
+  .dl-btn-secondary {
+    @apply dl-btn bg-white text-gov-900 border-slate-300 hover:bg-slate-50 hover:border-slate-400;
+  }
+  .dl-btn-danger {
+    @apply dl-btn bg-red-700 text-white border-red-700 hover:bg-red-800 hover:border-red-800;
+  }
+  .dl-btn-ghost {
+    @apply dl-btn bg-transparent text-slate-600 border-transparent hover:bg-slate-100 hover:text-gov-900;
+  }
+  .dl-btn:disabled {
+    @apply opacity-45 cursor-not-allowed;
+  }
+
+  /* ── Form controls ────────────────────────────────────────── */
+  .dl-input {
+    @apply w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-md
+           text-slate-900 placeholder-slate-400
+           focus:outline-none focus:border-gov-600 focus:ring-2 focus:ring-gov-600/15;
+  }
+  .dl-label {
+    @apply block text-xs font-semibold text-slate-700 mb-1.5;
+  }
+  .dl-hint {
+    @apply text-[11px] leading-relaxed text-slate-500;
+  }
+
+  /* ── Chips ────────────────────────────────────────────────── */
+  .dl-chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1
+           text-[11px] font-semibold border-slate-300 bg-white text-slate-600
+           hover:border-slate-400 hover:text-slate-900 transition-colors;
+  }
+  .dl-chip-active {
+    @apply bg-gov-800 text-white border-gov-800;
+  }
+
+  /* ── Nav rail item ────────────────────────────────────────── */
+  .dl-rail-item {
+    @apply w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium
+           text-slate-600 border-l-2 border-transparent
+           hover:bg-slate-100 hover:text-gov-900 transition-colors;
+  }
+  .dl-rail-item-active {
+    @apply bg-gov-50 text-gov-900 border-l-gov-700 font-semibold;
+  }
+
+  /* ── Segmented control ────────────────────────────────────── */
+  .dl-segment {
+    @apply flex items-center gap-0.5 bg-slate-100 border border-slate-200 rounded-md p-0.5;
+  }
+  .dl-segment-item {
+    @apply flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold
+           text-slate-600 hover:text-gov-900 transition-colors whitespace-nowrap;
+  }
+  .dl-segment-item-active {
+    @apply bg-white text-gov-900 shadow-card;
+  }
+
+  /* ── Divider ──────────────────────────────────────────────── */
+  .dl-rule {
+    @apply border-t border-slate-200;
+  }
+
+  /* ── Stat block ───────────────────────────────────────────── */
+  .dl-stat {
+    @apply dl-card p-4 flex flex-col gap-1;
+  }
+
+  /* ── Table-ish rows ───────────────────────────────────────── */
+  .dl-row {
+    @apply flex items-center gap-3 px-4 py-3 hover:bg-slate-50/80 transition-colors;
+  }
+}
+
+/* ── Leaflet map ─────────────────────────────────────────────── */
 .leaflet-container {
   width: 100%;
   height: 100%;
   font-family: 'Inter', system-ui, sans-serif;
+  background: #e8edf3;
 }
 
-/* Custom Leaflet popup styling */
 .leaflet-popup-content-wrapper {
-  border-radius: 12px !important;
+  border-radius: 8px !important;
   padding: 0 !important;
   overflow: hidden;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
-  border: none !important;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08), 0 16px 40px -12px rgba(15, 23, 42, 0.35) !important;
+  border: 1px solid #e2e8f0 !important;
 }
 
 .leaflet-popup-content {
   margin: 0 !important;
-  min-width: 260px !important;
+  min-width: 264px !important;
+  line-height: 1.4 !important;
 }
 
 .leaflet-popup-tip-container {
@@ -46,34 +181,46 @@
 }
 
 .leaflet-popup-close-button {
-  top: 8px !important;
-  right: 10px !important;
-  color: #6b7280 !important;
+  top: 6px !important;
+  right: 8px !important;
+  color: #64748b !important;
   font-size: 18px !important;
-  font-weight: 700 !important;
+  font-weight: 500 !important;
   z-index: 10;
 }
 
-/* ── Global button smoothness ───────────────────────────────────── */
+.leaflet-control-zoom {
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+}
+.leaflet-control-zoom a {
+  background: #ffffff !important;
+  color: #1f4275 !important;
+  border-bottom-color: #e2e8f0 !important;
+  font-weight: 600 !important;
+}
+.leaflet-control-zoom a:hover {
+  background: #f1f5f9 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.86) !important;
+  font-size: 10px !important;
+  color: #64748b !important;
+}
+
+/* ── Motion ──────────────────────────────────────────────────── */
 button {
-  transition: background-color 0.15s ease, color 0.15s ease,
-              border-color 0.15s ease, box-shadow 0.15s ease,
-              transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1),
-              opacity 0.15s ease;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
-button:active:not(:disabled) {
-  transform: scale(0.96);
-}
-
-/* ── Input / select / textarea smooth focus ─────────────────────── */
 input, select, textarea {
   transition: border-color 0.15s ease, box-shadow 0.15s ease,
               background-color 0.15s ease;
 }
 
-/* ── Momentum scrolling (iOS / smooth feel everywhere) ──────────── */
 .overflow-y-auto,
 .overflow-x-auto,
 .overflow-auto,
@@ -82,88 +229,86 @@ input, select, textarea {
   scroll-behavior: smooth;
 }
 
-/* ── Scrollbar styling ──────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: #cbd5e1;
   border-radius: 100px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: #94a3b8;
+  background-clip: content-box;
 }
 
-/* ── Dropdown / panel slide-down ────────────────────────────────── */
 @keyframes slide-down {
-  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0)   scale(1);    }
-}
-.slide-down {
-  animation: slide-down 0.18s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-/* ── Modal slide-up ─────────────────────────────────────────────── */
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(16px) scale(0.97); }
-  to   { opacity: 1; transform: translateY(0)    scale(1);    }
-}
-.slide-up {
-  animation: slide-up 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-/* ── Card hover lift ────────────────────────────────────────────── */
-.card-hover {
-  transition: transform 0.18s ease, box-shadow 0.18s ease,
-              border-color 0.18s ease;
-}
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
-}
-
-/* ── Pulse animation for active alerts ──────────────────────────── */
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.6; transform: scale(1.1); }
-}
-.pulse-dot {
-  animation: pulse-dot 2s ease-in-out infinite;
-}
-
-/* ── Fade-in animation ──────────────────────────────────────────── */
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(-6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.fade-in {
-  animation: fade-in 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+.slide-down { animation: slide-down 0.16s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.slide-up { animation: slide-up 0.18s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.fade-in { animation: fade-in 0.2s ease; }
+
+.card-hover {
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.card-hover:hover {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -14px rgba(15, 23, 42, 0.32);
 }
 
-/* ── Modal backdrop ─────────────────────────────────────────────── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+.pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
 .modal-backdrop {
-  backdrop-filter: blur(4px);
-  animation: fade-in 0.2s ease;
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.18s ease;
 }
 
-/* ── Detail drawer slide-in from right ──────────────────────────── */
 @keyframes drawer-slide-in {
   from { transform: translateX(100%); }
   to   { transform: translateX(0); }
 }
 .drawer-slide-in {
-  animation: drawer-slide-in 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: drawer-slide-in 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-/* ── Toast notification enter ───────────────────────────────────── */
 @keyframes toast-enter {
-  from { opacity: 0; transform: translateX(20px) scale(0.96); }
-  to   { opacity: 1; transform: translateX(0) scale(1); }
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
-.toast-enter {
-  animation: toast-enter 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+.toast-enter { animation: toast-enter 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+@keyframes ping-soft {
+  0%   { transform: scale(1);   opacity: 0.45; }
+  70%  { transform: scale(1.9); opacity: 0; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.ping-soft { animation: ping-soft 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

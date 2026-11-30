@@ -1,158 +1,255 @@
 import { useState } from 'react';
-import { X, Shield, User, Building, Landmark, Briefcase, CheckCircle, ChevronRight } from 'lucide-react';
+import {
+  X, Shield, User, Building, Landmark, Briefcase, AlertTriangle, LogIn, UserPlus,
+} from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { DEMO_USERS, ROLES } from '../../data/mockData';
+import { MUNICIPALITIES, ROLES } from '../../data/constants';
 
-const ROLE_INFO = {
-  resident: {
-    Icon: User,
-    label: 'Resident',
-    description: 'Community member who can submit reports, view the feed, and receive announcements.',
-    features: ['Submit incident reports', 'View community feed', 'View the hazard map', 'Receive announcements'],
-    color: 'indigo',
-  },
-  barangay: {
-    Icon: Building,
-    label: 'Barangay Official',
-    description: 'Barangay captain or official who can verify reports and post local announcements.',
-    features: ['All Resident features', 'Verify / reject reports', 'Post barangay announcements', 'Access dashboard'],
-    color: 'blue',
-  },
-  lgu: {
-    Icon: Landmark,
-    label: 'LGU / MDRRMO',
-    description: 'Municipal or city government official with full moderation and broadcast access.',
-    features: ['All Barangay features', 'Province-wide reporting overview', 'Post critical alerts', 'Coordinate response'],
-    color: 'purple',
-  },
-  agency: {
-    Icon: Briefcase,
-    label: 'Government Agency',
-    description: 'PAGASA, PHIVOLCS, DSWD, DPWH, Red Cross and other partner agencies.',
-    features: ['All LGU features', 'Post official agency advisories', 'Scientific data overlays'],
-    color: 'rose',
-  },
-};
+const ROLE_OPTIONS = [
+  { id: 'resident', Icon: User, hint: 'Report incidents and follow local updates' },
+  { id: 'barangay', Icon: Building, hint: 'Verify reports for your barangay' },
+  { id: 'lgu', Icon: Landmark, hint: 'Municipal / MDRRMO operations' },
+  { id: 'agency', Icon: Briefcase, hint: 'PAGASA, PHIVOLCS, DSWD and partners' },
+];
 
-const COLOR_MAP = {
-  indigo: { ring: 'ring-indigo-400', bg: 'bg-indigo-700', iconBg: 'bg-indigo-50', iconColor: 'text-indigo-600', badge: 'bg-indigo-100 text-indigo-700' },
-  blue:   { ring: 'ring-blue-400',   bg: 'bg-blue-700',   iconBg: 'bg-blue-50',   iconColor: 'text-blue-600',   badge: 'bg-blue-100 text-blue-700'   },
-  purple: { ring: 'ring-purple-400', bg: 'bg-purple-700', iconBg: 'bg-purple-50', iconColor: 'text-purple-600', badge: 'bg-purple-100 text-purple-700' },
-  rose:   { ring: 'ring-rose-400',   bg: 'bg-rose-700',   iconBg: 'bg-rose-50',   iconColor: 'text-rose-600',   badge: 'bg-rose-100 text-rose-700'    },
+const INITIAL_FORM = {
+  name: '',
+  email: '',
+  password: '',
+  role: 'resident',
+  municipality: 'Sorsogon City',
+  barangay: '',
+  officialCode: '',
 };
 
 export default function LoginModal({ onClose }) {
-  const { dispatch } = useApp();
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [logging, setLogging] = useState(false);
+  const { actions } = useApp();
+  const [mode, setMode] = useState('signin');
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const handleLogin = () => {
-    if (!selectedUser) return;
-    setLogging(true);
-    setTimeout(() => {
-      dispatch({ type: 'LOGIN', payload: selectedUser });
-      setLogging(false);
+  const update = (field) => (event) => {
+    setForm((prev) => ({ ...prev, [field]: event.target.value }));
+    setError('');
+  };
+
+  const needsCode = form.role !== 'resident';
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      if (mode === 'signin') {
+        await actions.login({ email: form.email.trim(), password: form.password });
+      } else {
+        await actions.register({
+          ...form,
+          name: form.name.trim(),
+          email: form.email.trim(),
+          barangay: form.barangay.trim() || null,
+        });
+      }
       onClose();
-    }, 500);
+    } catch (submitError) {
+      setError(submitError.message);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop bg-black/50">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg 3xl:max-w-2xl max-h-[90dvh] overflow-hidden flex flex-col slide-up">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop bg-slate-900/60">
+      <div className="bg-white rounded-lg shadow-panel w-full max-w-md 3xl:max-w-lg max-h-[92dvh] overflow-hidden flex flex-col slide-up">
 
         {/* Header */}
-        <div className="bg-indigo-700 px-5 py-5 text-white">
+        <div className="relative bg-gov-900 px-5 py-5 text-white">
           <div className="flex items-start justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex items-center justify-center w-9 h-9 bg-white/10 rounded-xl">
-                <Shield className="w-5 h-5 text-white" />
+            <div className="flex items-center gap-3">
+              <div className="flex items-center justify-center w-9 h-9 bg-white/10 rounded">
+                <Shield className="w-4.5 h-4.5 text-white" />
               </div>
               <div>
-                <h2 className="text-base font-bold">Sign In to DisasterLink</h2>
-                <p className="text-indigo-200 text-xs mt-0.5">Select your account to continue</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gov-200">
+                  Verified access
+                </p>
+                <h2 className="mt-0.5 text-[15px] font-semibold leading-tight">
+                  {mode === 'signin' ? 'Sign in to DisasterLink' : 'Create your account'}
+                </h2>
               </div>
             </div>
-            <button onClick={onClose} className="p-1.5 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
+            <button
+              onClick={onClose}
+              aria-label="Close sign in"
+              className="p-1.5 text-gov-200 hover:text-white hover:bg-white/10 rounded transition-colors"
+            >
               <X className="w-4 h-4" />
             </button>
           </div>
+          <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-gold-400" />
+        </div>
 
-          {/* Demo notice */}
-          <div className="mt-3 bg-white/10 rounded-lg px-3 py-2 text-xs text-indigo-100">
-            <span className="font-semibold text-white">Demo Mode</span> — Choose a role to explore DisasterLink features. No real credentials needed.
+        {/* Mode switch */}
+        <div className="px-5 pt-4">
+          <div className="dl-segment grid grid-cols-2 gap-0.5">
+            <button
+              type="button"
+              onClick={() => { setMode('signin'); setError(''); }}
+              className={`dl-segment-item ${mode === 'signin' ? 'dl-segment-item-active' : ''}`}
+            >
+              <LogIn className="w-3.5 h-3.5" /> Sign in
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMode('register'); setError(''); }}
+              className={`dl-segment-item ${mode === 'register' ? 'dl-segment-item-active' : ''}`}
+            >
+              <UserPlus className="w-3.5 h-3.5" /> Create account
+            </button>
           </div>
         </div>
 
-        {/* Account selection */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Select Account</p>
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-5 py-4 space-y-3.5">
+          {mode === 'register' && (
+            <div>
+              <label className="dl-label" htmlFor="login-name">Full name</label>
+              <input
+                id="login-name"
+                className="dl-input"
+                value={form.name}
+                onChange={update('name')}
+                autoComplete="name"
+                placeholder="Juan Dela Cruz"
+                required
+              />
+            </div>
+          )}
 
-          {DEMO_USERS.map(user => {
-            const info = ROLE_INFO[user.role];
-            const colors = COLOR_MAP[info.color];
-            const Icon = info.Icon;
-            const isSelected = selectedUser?.id === user.id;
+          <div>
+            <label className="dl-label" htmlFor="login-email">Email address</label>
+            <input
+              id="login-email"
+              type="email"
+              className="dl-input"
+              value={form.email}
+              onChange={update('email')}
+              autoComplete="email"
+              placeholder="you@example.ph"
+              required
+            />
+          </div>
 
-            return (
-              <button
-                key={user.id}
-                onClick={() => setSelectedUser(user)}
-                className={`w-full flex items-start gap-3 p-3.5 rounded-xl border-2 text-left transition-all ${
-                  isSelected
-                    ? `border-transparent ring-2 ${colors.ring} bg-gray-50`
-                    : 'border-gray-200 hover:border-gray-300 bg-white'
-                }`}
-              >
-                <div className={`flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0 ${colors.iconBg}`}>
-                  <Icon className={`w-4.5 h-4.5 ${colors.iconColor}`} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-bold text-gray-900">{user.name}</p>
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${colors.badge}`}>
-                      {info.label}
-                    </span>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-0.5">{user.description}</p>
-                  <div className="flex flex-wrap gap-1 mt-1.5">
-                    {info.features.map(f => (
-                      <span key={f} className="inline-flex items-center gap-0.5 text-[10px] text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">
-                        <CheckCircle className="w-2.5 h-2.5 text-green-500" /> {f}
+          <div>
+            <label className="dl-label" htmlFor="login-password">Password</label>
+            <input
+              id="login-password"
+              type="password"
+              className="dl-input"
+              value={form.password}
+              onChange={update('password')}
+              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+              placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'}
+              minLength={mode === 'register' ? 8 : undefined}
+              required
+            />
+          </div>
+
+          {mode === 'register' && (
+            <>
+              <div>
+                <label className="dl-label" htmlFor="login-municipality">Municipality</label>
+                <select
+                  id="login-municipality"
+                  className="dl-input"
+                  value={form.municipality}
+                  onChange={update('municipality')}
+                >
+                  {MUNICIPALITIES.map((municipality) => (
+                    <option key={municipality} value={municipality}>{municipality}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="dl-label" htmlFor="login-barangay">
+                  Barangay <span className="font-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  id="login-barangay"
+                  className="dl-input"
+                  value={form.barangay}
+                  onChange={update('barangay')}
+                  placeholder="e.g. Bitan-o"
+                />
+              </div>
+
+              <div>
+                <p className="dl-label mb-1.5">Account type</p>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {ROLE_OPTIONS.map(({ id, Icon, hint }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setForm((prev) => ({ ...prev, role: id }))}
+                      className={`flex items-start gap-2 rounded border p-2 text-left transition-colors ${
+                        form.role === id
+                          ? 'border-gov-600 bg-gov-50/60 ring-1 ring-gov-600/15'
+                          : 'border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      <Icon className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${form.role === id ? 'text-gov-700' : 'text-slate-400'}`} />
+                      <span className="min-w-0">
+                        <span className="block text-[11.5px] font-semibold text-gov-950">{ROLES[id].label}</span>
+                        <span className="block text-[10px] leading-snug text-slate-500">{hint}</span>
                       </span>
-                    ))}
-                  </div>
+                    </button>
+                  ))}
                 </div>
-                {isSelected && (
-                  <CheckCircle className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+              </div>
 
-        {/* Footer */}
-        <div className="px-5 py-4 border-t border-gray-200 flex gap-3">
-          <button
-            onClick={onClose}
-            className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-gray-600 border border-gray-200 hover:bg-gray-50 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleLogin}
-            disabled={!selectedUser || logging}
-            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-50 ${
-              selectedUser ? COLOR_MAP[ROLE_INFO[selectedUser.role]?.color]?.bg || 'bg-indigo-700 hover:bg-indigo-800' : 'bg-indigo-700'
-            }`}
-          >
-            {logging ? (
+              {needsCode && (
+                <div>
+                  <label className="dl-label" htmlFor="login-code">Office access code</label>
+                  <input
+                    id="login-code"
+                    className="dl-input"
+                    value={form.officialCode}
+                    onChange={update('officialCode')}
+                    placeholder="Issued by the PDRRMO"
+                    required
+                  />
+                  <p className="dl-hint">
+                    Official accounts can verify reports and publish province-wide bulletins.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {error && (
+            <div className="flex items-start gap-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-[11.5px] leading-relaxed text-red-800">
+              <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <button type="submit" disabled={busy} className="dl-btn-primary w-full justify-center py-2.5">
+            {busy ? (
               <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            ) : mode === 'signin' ? (
+              <LogIn className="w-4 h-4" />
             ) : (
-              <ChevronRight className="w-4 h-4" />
+              <UserPlus className="w-4 h-4" />
             )}
-            {logging ? 'Signing in...' : 'Continue'}
+            {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
           </button>
-        </div>
+
+          <p className="pb-1 text-center text-[10.5px] leading-relaxed text-slate-400">
+            Accounts are stored in the Provincial DRRM database. Never share your password or
+            office access code.
+          </p>
+        </form>
       </div>
     </div>
   );

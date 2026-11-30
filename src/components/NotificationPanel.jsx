@@ -1,6 +1,6 @@
 import { X, Siren, Users, Megaphone, ChevronRight, Clock } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { DISASTER_TYPES, PRIORITY_LEVELS } from '../data/mockData';
+import { DISASTER_TYPES, PRIORITY_LEVELS } from '../data/constants';
 
 function timeAgo(iso) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -20,21 +20,22 @@ const PRIORITY_BADGE = {
 };
 
 /* Shared card — same circle size for every item */
-function AlertCard({ circleContent, circleBg, ping, title, sub, location, badgeLabel, badgeStyle, time, reporter, onClick, critical, accentColor }) {
-  const borderCol = accentColor || (critical ? '#dc2626' : '#e5e7eb');
-  const bgCol     = accentColor ? accentColor + '11' : critical ? '#fef2f2' : '#ffffff';
+function AlertCard({ circleContent, circleBg, ping, title, sub, location, badgeLabel, badgeStyle, time, reporter, onClick, critical }) {
   return (
     <button
       onClick={onClick}
-      style={{ borderColor: borderCol + (critical ? '' : '66'), backgroundColor: bgCol }}
-      className={`w-full flex items-start gap-3 p-3 rounded-xl border-2 transition-all text-left group shadow-sm hover:shadow-md`}
+      className={`w-full flex items-start gap-2.5 p-2.5 rounded-md border bg-white text-left group transition-colors ${
+        critical ? 'border-red-200 hover:border-red-300' : 'border-slate-200 hover:border-gov-300'
+      }`}
+      style={{ borderLeftWidth: '3px', borderLeftColor: critical ? '#b91c1c' : '#cbd5e1' }}
     >
-      {/* Circle — identical size for every card */}
-      <div className="relative flex-shrink-0 w-12 h-12">
-        {ping && <span className="absolute inset-0 rounded-full opacity-40 animate-ping" style={{ backgroundColor: circleBg }} />}
+      <div className="relative flex-shrink-0 w-9 h-9">
+        {ping && (
+          <span className="absolute inset-0 rounded-full ping-soft" style={{ backgroundColor: circleBg }} />
+        )}
         <div
-          className="w-12 h-12 rounded-full flex items-center justify-center text-2xl leading-none shadow-sm"
-          style={{ backgroundColor: circleBg + '33' /* 20% tint */ }}
+          className="relative w-9 h-9 rounded flex items-center justify-center text-base leading-none"
+          style={{ backgroundColor: circleBg + '22' }}
         >
           {circleContent}
         </div>
@@ -42,20 +43,20 @@ function AlertCard({ circleContent, circleBg, ping, title, sub, location, badgeL
 
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-1">
-          <p className="text-sm font-bold text-gray-900 leading-tight line-clamp-2">{title}</p>
-          <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-indigo-500 flex-shrink-0 mt-0.5 transition-colors" />
+          <p className="text-[12.5px] font-semibold text-gov-950 leading-snug line-clamp-2">{title}</p>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-gov-600 flex-shrink-0 mt-0.5 transition-colors" />
         </div>
-        {sub && <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-1">{sub}</p>}
-        {location && <p className="text-[11px] text-gray-500 mt-0.5">{location}</p>}
+        {sub && <p className="text-[10.5px] text-slate-500 mt-0.5 line-clamp-1">{sub}</p>}
+        {location && <p className="text-[10.5px] text-slate-500 mt-0.5 truncate">{location}</p>}
         <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
-          <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold border uppercase tracking-wide ${badgeStyle}`}>
+          <span className={`inline-flex items-center px-1 py-0.5 rounded border text-[9px] font-bold uppercase tracking-wide ${badgeStyle}`}>
             {badgeLabel}
           </span>
-          <span className="flex items-center gap-0.5 text-[10px] text-gray-400">
+          <span className="flex items-center gap-0.5 text-[10px] text-slate-400">
             <Clock className="w-2.5 h-2.5" />
             {time}
           </span>
-          {reporter && <span className="text-[10px] text-gray-400 truncate">· {reporter}</span>}
+          {reporter && <span className="text-[10px] text-slate-400 truncate">· {reporter}</span>}
         </div>
       </div>
     </button>
@@ -78,27 +79,34 @@ export default function NotificationPanel({ onClose, onNavigate }) {
       <div className="fixed inset-0 z-40" onClick={onClose} />
 
       {/* Panel */}
-      <div className="absolute right-0 top-full mt-2 w-[22rem] sm:w-[26rem] bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 flex flex-col max-h-[85vh] overflow-hidden slide-down">
+      <div className="absolute right-0 top-full mt-2 w-[22rem] sm:w-[26rem] bg-white rounded-lg shadow-panel border border-slate-200 z-50 flex flex-col max-h-[85vh] overflow-hidden slide-down">
 
         {/* Header */}
-        <div className="bg-red-600 px-4 py-3 flex items-center justify-between rounded-t-2xl flex-shrink-0">
-          <div className="flex items-center gap-2">
-            <Siren className="w-5 h-5 text-white animate-pulse" />
+        <div className="relative bg-gov-900 px-4 py-3 flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center justify-center w-7 h-7 rounded bg-red-600/90">
+              <Siren className="w-4 h-4 text-white" />
+            </div>
             <div>
-              <p className="text-white font-bold text-sm leading-tight">Emergency Alerts</p>
-              <p className="text-red-200 text-[10px]">Sorsogon Province · Live Updates</p>
+              <p className="text-white font-semibold text-[13px] leading-tight">Emergency Alerts</p>
+              <p className="text-gov-200 text-[10px] uppercase tracking-wide">Sorsogon Province · Live</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-red-500 text-white transition-colors">
+          <button
+            onClick={onClose}
+            aria-label="Close alerts"
+            className="p-1 rounded text-gov-200 hover:text-white hover:bg-white/10 transition-colors"
+          >
             <X className="w-4 h-4" />
           </button>
+          <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-gold-400" />
         </div>
 
         {/* Summary bar */}
-        <div className="bg-red-50 border-b border-red-100 px-4 py-2 flex items-center gap-3 flex-shrink-0">
-          <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          <p className="text-red-700 text-xs font-semibold flex-1">
-            {totalItems} active alert{totalItems !== 1 ? 's' : ''} across Sorsogon Province
+        <div className="bg-slate-50 border-b border-slate-200 px-4 py-2 flex items-center gap-2 flex-shrink-0">
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-600 pulse-dot" />
+          <p className="text-slate-600 text-[11px] font-medium flex-1">
+            <span className="font-bold text-slate-900 tabular">{totalItems}</span> active alert{totalItems !== 1 ? 's' : ''} across the province
           </p>
         </div>
 
@@ -108,10 +116,10 @@ export default function NotificationPanel({ onClose, onNavigate }) {
           {/* ── SECTION 1: OFFICIAL ALERTS (announcements) — shown first ── */}
           {allAnnouncements.length > 0 && (
             <section>
-              <div className="px-4 pt-3 pb-2 flex items-center gap-1.5 border-b border-gray-100">
-                <Megaphone className="w-3.5 h-3.5 text-indigo-600" />
-                <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">Official Alerts</p>
-                <span className="ml-auto text-[9px] font-bold bg-indigo-600 text-white px-1.5 py-0.5 rounded-full">
+              <div className="px-4 pt-3 pb-2 flex items-center gap-1.5 border-b border-slate-200">
+                <Megaphone className="w-3.5 h-3.5 text-gov-600" />
+                <p className="text-[10px] font-bold text-gov-600 uppercase tracking-wider">Official Alerts</p>
+                <span className="ml-auto text-[9px] font-bold bg-gov-600 text-white px-1.5 py-0.5 rounded-full">
                   {allAnnouncements.length}
                 </span>
               </div>
@@ -152,8 +160,8 @@ export default function NotificationPanel({ onClose, onNavigate }) {
 
           {/* ── SECTION 2: SEEKING HELP (incident reports) ── */}
           {verifiedHazards.length > 0 && (
-            <section className="border-t border-gray-100">
-              <div className="px-4 pt-3 pb-2 flex items-center gap-1.5 border-b border-gray-100">
+            <section className="border-t border-slate-200">
+              <div className="px-4 pt-3 pb-2 flex items-center gap-1.5 border-b border-slate-200">
                 <Users className="w-3.5 h-3.5 text-rose-600" />
                 <p className="text-[10px] font-bold text-rose-600 uppercase tracking-wider">Seeking Help</p>
                 <span className="ml-auto text-[9px] font-bold bg-rose-600 text-white px-1.5 py-0.5 rounded-full">
@@ -192,7 +200,7 @@ export default function NotificationPanel({ onClose, onNavigate }) {
 
           {/* Empty state */}
           {totalItems === 0 && (
-            <div className="flex flex-col items-center justify-center py-14 text-gray-400">
+            <div className="flex flex-col items-center justify-center py-14 text-slate-400">
               <span className="text-4xl mb-2">✅</span>
               <p className="text-sm font-medium">No active alerts</p>
               <p className="text-xs">Sorsogon Province is currently clear</p>
@@ -201,17 +209,17 @@ export default function NotificationPanel({ onClose, onNavigate }) {
         </div>
 
         {/* Footer */}
-        <div className="border-t border-gray-100 px-4 py-2.5 flex gap-2 flex-shrink-0">
+        <div className="border-t border-slate-200 px-4 py-2.5 flex gap-2 flex-shrink-0">
           <button
             onClick={() => { onNavigate('announcements'); onClose(); }}
-            className="flex-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 py-1.5 rounded-lg transition-colors"
+            className="flex-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 font-semibold py-1.5 rounded transition-colors"
           >
             All Announcements
           </button>
-          <div className="w-px bg-gray-200" />
+          <div className="w-px bg-slate-200" />
           <button
             onClick={() => { onNavigate('map'); onClose(); }}
-            className="flex-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 py-1.5 rounded-lg transition-colors"
+            className="flex-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 font-semibold py-1.5 rounded transition-colors"
           >
             View on Map
           </button>

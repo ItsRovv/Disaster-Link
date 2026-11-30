@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { AppProvider } from './context/AppContext';
+import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
+import { AppProvider, useApp } from './context/AppContext';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import DisasterMap from './components/Map/DisasterMap';
@@ -11,17 +12,57 @@ import LoginModal from './components/Modals/LoginModal';
 import ReportDetailDrawer from './components/Modals/ReportDetailDrawer';
 import ToastContainer from './components/Toast/ToastContainer';
 import AIChatbot from './components/AI/AIChatbot';
-import { useLiveSimulation } from './hooks/useLiveSimulation';
+
+function BootScreen({ error, connection }) {
+  return (
+    <div className="flex flex-col items-center justify-center h-[100dvh] bg-gov-950 text-center px-6">
+      <div className="flex items-center justify-center w-12 h-12 rounded bg-white/10 mb-4">
+        {error ? (
+          <AlertTriangle className="w-6 h-6 text-gold-400" />
+        ) : (
+          <ShieldCheck className="w-6 h-6 text-civic-300" />
+        )}
+      </div>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gov-300">
+        DisasterLink · Sorsogon Province
+      </p>
+      <h1 className="mt-2 text-lg font-semibold text-white">
+        {error ? 'Incident database unavailable' : 'Connecting to the incident database'}
+      </h1>
+      <p className="mt-2 max-w-sm text-[12.5px] leading-relaxed text-gov-200">
+        {error
+          ? error
+          : 'Loading community reports, official bulletins and live hazard feeds.'}
+      </p>
+      {error ? (
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-5 inline-flex items-center gap-2 rounded border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/15"
+        >
+          <RefreshCw className="w-3.5 h-3.5" /> Retry connection
+        </button>
+      ) : (
+        <span className="mt-5 inline-block w-4 h-4 border-2 border-white/70 border-t-transparent rounded-full animate-spin" />
+      )}
+      <p className="mt-6 text-[10px] uppercase tracking-[0.14em] text-gov-400">
+        {connection === 'offline' ? 'Realtime link offline — retrying' : 'Realtime link ready'}
+      </p>
+    </div>
+  );
+}
 
 function AppContent() {
+  const { state } = useApp();
   const [activeTab, setActiveTab] = useState('map');
   const [showReportModal, setShowReportModal] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
 
-  useLiveSimulation();
+  if (state.loading || state.error) {
+    return <BootScreen error={state.error} connection={state.connection} />;
+  }
 
   return (
-    <div className="flex flex-col h-[100dvh] overflow-hidden bg-gray-50">
+    <div className="flex flex-col h-[100dvh] overflow-hidden bg-slate-100">
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -40,7 +81,7 @@ function AppContent() {
                 <DisasterMap />
               </div>
               {/* Live feed panel — takes 1/3 */}
-              <div className="hidden md:flex flex-col w-72 lg:w-80 xl:w-96 3xl:w-[30rem] border-l border-gray-200 bg-white overflow-hidden">
+              <div className="hidden md:flex flex-col w-72 lg:w-80 xl:w-96 3xl:w-[30rem] border-l border-slate-200 bg-white overflow-hidden">
                 <CommunityFeed compact />
               </div>
             </div>
@@ -82,7 +123,6 @@ function AppContent() {
 
       {/* AI Chatbot */}
       <AIChatbot />
-
     </div>
   );
 }
